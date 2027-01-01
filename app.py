@@ -731,7 +731,11 @@ def call_remote_llm(
             req = urllib.request.Request(
                 url,
                 data=json.dumps(payload).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
+                headers={
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "User-Agent": "POCO-Roj-Studio/1.0",
+                },
                 method="POST",
             )
             with urllib.request.urlopen(req, timeout=25) as resp:
@@ -743,7 +747,11 @@ def call_remote_llm(
 
         if kind == "openai":
             url = base_url if base_url.endswith("/chat/completions") else f"{base_url}/chat/completions"
-            headers = {"Content-Type": "application/json"}
+            headers = {
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "User-Agent": "POCO-Roj-Studio/1.0",
+            }
             if api_key:
                 headers["Authorization"] = f"Bearer {api_key}"
             payload = {
@@ -767,7 +775,13 @@ def call_remote_llm(
                         return reply, None
                 return None, "Pusta odpowiedź z API OpenAI-compatible."
     except urllib.error.HTTPError as exc:
-        return None, f"HTTP {exc.code} z {backend['name']}"
+        detail = ""
+        try:
+            detail = exc.read().decode("utf-8", errors="ignore").strip()[:220]
+        except Exception:  # noqa: BLE001
+            detail = ""
+        suffix = f" ({detail})" if detail else ""
+        return None, f"HTTP {exc.code} z {backend['name']}{suffix}"
     except Exception as exc:  # noqa: BLE001
         return None, f"Brak połączenia z {backend['name']}: {exc}"
 
@@ -945,20 +959,42 @@ class PocoRojApp:
         if not base_url:
             return {"ok": False, "message": "Podaj adres URL serwera AI."}
         try:
+            base_headers = {
+                "Accept": "application/json",
+                "User-Agent": "POCO-Roj-Studio/1.0",
+            }
             if b["kind"] == "ollama":
-                req = urllib.request.Request(f"{base_url}/api/tags", method="GET")
+                req = urllib.request.Request(f"{base_url}/api/tags", headers=base_headers, method="GET")
                 with urllib.request.urlopen(req, timeout=5) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
                     models = [m.get("name") for m in data.get("models", [])[:6]]
                     return {"ok": True, "message": f"Połączono z Ollama. Modele: {', '.join(models) or 'brak pobranych'}."}
-            headers = {}
+            headers = dict(base_headers)
             if b.get("api_key"):
                 headers["Authorization"] = f"Bearer {b['api_key']}"
-            req = urllib.request.Request(f"{base_url}/models", headers=headers, method="GET")
-            with urllib.request.urlopen(req, timeout=6) as resp:
+            models_base = base_url[:-len("/chat/completions")] if base_url.endswith("/chat/completions") else base_url
+            req = urllib.request.Request(f"{models_base}/models", headers=headers, method="GET")
+            with urllib.request.urlopen(req, timeout=8) as resp:
                 if 200 <= resp.status < 300:
-                    return {"ok": True, "message": f"Połączono z API ({b['model']})."}
+                    data = json.loads(resp.read().decode("utf-8") or "{}")
+                    model_ids = [str(m.get("id")) for m in (data.get("data") or []) if isinstance(m, dict) and m.get("id")]
+                    chosen = b.get("model", "")
+                    if model_ids and chosen and chosen not in model_ids:
+                        sample = ", ".join(model_ids[:4])
+                        return {
+                            "ok": False,
+                            "message": f"Klucz działa, ale model '{chosen}' nie jest dostępny! Dostępne np.: {sample}",
+                        }
+                    return {"ok": True, "message": f"Połączono z API ({chosen})."}
                 return {"ok": False, "message": f"Status HTTP {resp.status}"}
+        except urllib.error.HTTPError as exc:
+            detail = ""
+            try:
+                detail = exc.read().decode("utf-8", errors="ignore").strip()[:200]
+            except Exception:  # noqa: BLE001
+                detail = ""
+            extra = f" — {detail}" if detail else ""
+            return {"ok": False, "message": f"Nie udało się połączyć: HTTP {exc.code} {exc.reason}{extra}"}
         except Exception as exc:  # noqa: BLE001
             return {"ok": False, "message": f"Nie udało się połączyć: {exc}"}
 

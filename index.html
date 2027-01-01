@@ -1751,7 +1751,7 @@ document.getElementById("btnSaveSettings").addEventListener("click", async () =>
 });
 
 document.getElementById("btnAddBackend").addEventListener("click", async () => {
-  const name = prompt("Nazwa własnego API (np. Groq Llama 3.3 / OpenRouter):");
+  const name = prompt("Nazwa własnego API (np. Groq / OpenRouter):");
   if (!name) return;
   await api("/api/backends", {
     method: "POST",
@@ -1759,7 +1759,7 @@ document.getElementById("btnAddBackend").addEventListener("click", async () => {
       name,
       kind: "openai",
       base_url: "https://api.groq.com/openai/v1",
-      model: "llama-3.3-70b-versatile",
+      model: "openai/gpt-oss-120b",
       is_enabled: true,
       notes: "Własne zewnętrzne API OpenAI-compatible",
     }),
