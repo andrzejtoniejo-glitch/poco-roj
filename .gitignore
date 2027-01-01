@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+poco_roj.db
+poco_roj.db-shm
+poco_roj.db-wal
+*.zip

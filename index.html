@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0a0b" />
+  <meta name="description" content="POCO Rój — lokalne studio tworzenia modeli i towarzyszek AI w stylu CandyAI na Poco X6 Pro i Linux." />
+  <title>POCO Rój — Studio Dziewczyn & Modeli AI</title>
+  <style>
+    :root {
+      --bg: #0c0a0b;
+      --surface: #161214;
+      --surface-2: #201a1c;
+      --surface-3: #2a2225;
+      --border: rgba(245, 238, 233, 0.09);
+      --border-strong: rgba(245, 238, 233, 0.18);
+      --text: #f5eee9;
+      --text-muted: #ab9b96;
+      --accent: #db5b71;
+      --accent-hover: #ea6c82;
+      --accent-soft: rgba(219, 91, 113, 0.16);
+      --champagne: #e6c3a4;
+      --champagne-soft: rgba(230, 195, 164, 0.14);
+      --ok: #59b884;
+      --warn: #e0a458;
+      --danger: #df5b5b;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      --nav-h: 66px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top right, rgba(219, 91, 113, 0.08), transparent 42%), var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: rgba(12, 10, 11, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), #8e3247);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.03em;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(219, 91, 113, 0.3);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .desktop-nav {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: background 0.16s ease, color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--champagne);
+    }
+
+    .main-area {
+      flex: 1;
+      padding: 18px;
+      padding-bottom: calc(var(--nav-h) + 24px);
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-desc {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 11px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover { background: var(--surface-3); border-color: rgba(245, 238, 233, 0.28); }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #bc4158);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: linear-gradient(135deg, var(--accent-hover), #cc4c64); }
+    .btn-soft { background: var(--champagne-soft); border-color: rgba(230, 195, 164, 0.24); color: var(--champagne); }
+    .btn-danger { background: rgba(223, 91, 91, 0.14); border-color: rgba(223, 91, 91, 0.3); color: #f49b9b; }
+    .btn-sm { min-height: 34px; padding: 6px 11px; font-size: 0.81rem; border-radius: 9px; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .model-card {
+      background: linear-gradient(180deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .model-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+
+    .model-cover {
+      position: relative;
+      height: 230px;
+      background: #120e10;
+      overflow: hidden;
+    }
+
+    .model-cover img, .model-cover svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .model-cover-overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 28px 14px 12px;
+      background: linear-gradient(to top, rgba(12, 10, 11, 0.94), transparent);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .model-name {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--champagne);
+      border: 1px solid var(--border);
+    }
+
+    .model-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .model-tagline {
+      margin: 0;
+      font-size: 0.87rem;
+      color: var(--text-muted);
+      min-height: 2.6em;
+    }
+
+    .meta-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.79rem;
+      color: var(--text-muted);
+    }
+
+    .rel-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .rel-bar > span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--champagne));
+      border-radius: 999px;
+    }
+
+    .model-actions {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .studio-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .preview-sticky {
+      position: sticky;
+      top: 78px;
+    }
+
+    .preview-frame {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #120e10;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .preview-frame img, .preview-frame svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 0.81rem; font-weight: 600; color: var(--champagne); }
+
+    .input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 0.91rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 74px; }
+
+    .form-section-title {
+      grid-column: 1 / -1;
+      margin: 10px 0 2px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 118px 1fr 38px;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.84rem;
+    }
+
+    input[type="range"] { accent-color: var(--accent); width: 100%; }
+    input[type="color"] {
+      width: 100%;
+      height: 40px;
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      cursor: pointer;
+    }
+
+    .chat-layout {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 16px;
+      height: calc(100vh - 150px);
+      min-height: 520px;
+    }
+
+    .chat-sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chat-contact {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 9px;
+      border-radius: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .chat-contact:hover { background: rgba(255, 255, 255, 0.04); }
+    .chat-contact.active { background: var(--accent-soft); border-color: rgba(219, 91, 113, 0.35); }
+
+    .mini-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .mini-avatar img, .mini-avatar svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .chat-main {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .chat-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 11px 14px;
+      border-radius: 15px;
+      font-size: 0.93rem;
+      line-height: 1.5;
+      word-wrap: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--accent), #b63d55);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.assistant {
+      align-self: flex-start;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg .rp {
+      color: var(--champagne);
+      font-style: italic;
+    }
+
+    .msg-meta {
+      margin-top: 5px;
+      font-size: 0.72rem;
+      opacity: 0.72;
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-suggestions {
+      display: flex;
+      gap: 6px;
+      padding: 8px 14px 4px;
+      overflow-x: auto;
+      border-top: 1px solid var(--border);
+      background: rgba(22, 18, 20, 0.9);
+    }
+
+    .chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--champagne);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip:hover { background: var(--surface-3); }
+
+    .chat-composer {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px 12px;
+      background: var(--surface-2);
+      align-items: flex-end;
+    }
+
+    .chat-composer textarea {
+      min-height: 44px;
+      max-height: 120px;
+      padding: 10px 12px;
+    }
+
+    .swarm-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .backend-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 620px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .gallery-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .gallery-card img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(var(--nav-h) + 16px);
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: var(--shadow);
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      inset: auto 0 0 0;
+      height: var(--nav-h);
+      z-index: 40;
+      background: rgba(16, 13, 14, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px env(safe-area-inset-bottom);
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .mobile-nav .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      padding: 6px 4px;
+      gap: 2px;
+    }
+
+    pre.code-box {
+      margin: 8px 0 0;
+      padding: 12px;
+      border-radius: 10px;
+      background: #0b090a;
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      overflow-x: auto;
+      color: var(--champagne);
+    }
+
+    @media (max-width: 880px) {
+      .desktop-nav { display: none; }
+      .mobile-nav { display: grid; }
+      .studio-layout { grid-template-columns: 1fr; }
+      .preview-sticky { position: static; }
+      .chat-layout { grid-template-columns: 1fr; height: calc(100vh - 156px); }
+      .chat-sidebar {
+        flex-direction: row;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 8px;
+      }
+      .chat-contact { min-width: 175px; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">PR</div>
+      <div>
+        <h1>POCO Rój Studio</h1>
+        <div class="brand-sub" id="statusBadge">Ładowanie studia AI...</div>
+      </div>
+    </div>
+    <nav class="desktop-nav" aria-label="Nawigacja główna">
+      <button class="nav-btn active" data-view="discover" id="navDiscover">Modelki</button>
+      <button class="nav-btn" data-view="creator" id="navCreator">Kreator AI</button>
+      <button class="nav-btn" data-view="chat" id="navChat">Czat & Pamięć</button>
+      <button class="nav-btn" data-view="swarm" id="navSwarm">Rój Modeli</button>
+    </nav>
+  </header>
+
+  <main class="main-area">
+    <!-- VIEW 1: DISCOVER / MODELS -->
+    <section class="view active" id="view-discover">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Twoje Modelki & Towarzyszki AI</h2>
+          <p class="section-desc">Twórz własne pełnoletnie postacie (18+), personalizuj wygląd, charakter i pamięć na swoim Poco X6 Pro.</p>
+        </div>
+        <div class="btn-row">
+          <label class="btn btn-soft" for="importCardInput" style="cursor:pointer;">Importuj JSON</label>
+          <input type="file" id="importCardInput" accept=".json" hidden />
+          <button class="btn btn-primary" id="btnNewModel">+ Stwórz Dziewczynę AI</button>
+        </div>
+      </div>
+      <div class="cards-grid" id="modelsGrid"></div>
+    </section>
+
+    <!-- VIEW 2: CREATOR -->
+    <section class="view" id="view-creator">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="creatorTitle">Kreator Modelu AI</h2>
+          <p class="section-desc">Skonfiguruj tożsamość, wygląd na żywo, suwaki osobowości i silnik konwersacyjny.</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-sm" type="button" data-template="romantic">Szablon: Romantyczna</button>
+          <button class="btn btn-sm" type="button" data-template="cyber">Szablon: Cyberpunk</button>
+          <button class="btn btn-sm" type="button" data-template="caring">Szablon: Opiekuńcza</button>
+          <button class="btn btn-danger btn-sm" type="button" id="btnDeleteModel" style="display:none;">Usuń model</button>
+        </div>
+      </div>
+
+      <div class="studio-layout">
+        <aside class="panel preview-sticky">
+          <div class="preview-frame" id="creatorPreview"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong id="previewNameLabel">Nowa Modelka</strong>
+            <span class="tag" id="previewStyleLabel">realistyczny</span>
+          </div>
+          <p id="previewBioLabel" style="margin:0 0 12px; font-size:0.84rem; color:var(--text-muted);"></p>
+          <div class="btn-row">
+            <label class="btn btn-soft btn-sm" for="avatarUploadInput" style="flex:1; cursor:pointer;">Wgraj własne foto</label>
+            <input type="file" id="avatarUploadInput" accept="image/*" hidden />
+            <button class="btn btn-sm" type="button" id="btnClearAvatar">Reset foto</button>
+          </div>
+        </aside>
+
+        <form class="panel form-grid" id="creatorForm">
+          <input type="hidden" id="editCharId" />
+
+          <div class="form-section-title">1. Tożsamość & Styl</div>
+          <div class="field">
+            <label for="fName">Imię modelki *</label>
+            <input class="input" id="fName" required maxlength="60" placeholder="np. Zuzia, Aria, Lena..." />
+          </div>
+          <div class="field">
+            <label for="fAge">Wiek (wyłącznie 18+) *</label>
+            <input class="input" id="fAge" type="number" min="18" max="99" value="23" required />
+          </div>
+          <div class="field">
+            <label for="fStyle">Styl wizualny</label>
+            <select id="fStyle">
+              <option value="realistyczny">Realistyczny</option>
+              <option value="anime">Anime</option>
+              <option value="glamour">Glamour</option>
+              <option value="cyberpunk">Cyberpunk</option>
+              <option value="fantasy">Fantasy</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fLanguage">Język rozmów</label>
+            <select id="fLanguage">
+              <option value="pl">Polski</option>
+              <option value="en">Angielski</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="fTagline">Krótki opis / bio</label>
+            <input class="input" id="fTagline" maxlength="240" placeholder="np. Czuła projektantka mody z Warszawy, uwielbia nocne rozmowy." />
+          </div>
+
+          <div class="form-section-title">2. Wygląd zewnętrzny</div>
+          <div class="field">
+            <label for="fHairColor">Kolor włosów</label>
+            <input type="color" id="fHairColor" value="#3d2314" />
+          </div>
+          <div class="field">
+            <label for="fEyeColor">Kolor oczu</label>
+            <input type="color" id="fEyeColor" value="#4f7a5a" />
+          </div>
+          <div class="field">
+            <label for="fSkinTone">Karnacja</label>
+            <select id="fSkinTone">
+              <option value="#f7d7c8">Jasna porcelanowa</option>
+              <option value="#f1c7b0" selected>Ciepła naturalna</option>
+              <option value="#e2ab8b">Oliwkowa / Śródziemnomorska</option>
+              <option value="#b97b58">Brązowa karmelowa</option>
+              <option value="#7a4c36">Ciemny brąz</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fHairStyle">Fryzura</label>
+            <select id="fHairStyle">
+              <option value="falowane do ramion">Falowane do ramion</option>
+              <option value="długie gładkie">Długie gładkie</option>
+              <option value="krótki bob z grzywką">Krótki bob z grzywką</option>
+              <option value="wysoki kucyk">Wysoki kucyk</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fBodyType">Sylwetka</label>
+            <input class="input" id="fBodyType" value="klasyczna" placeholder="np. drobna, atletyczna, klasyczna" />
+          </div>
+          <div class="field">
+            <label for="fOutfit">Domyślny strój</label>
+            <input class="input" id="fOutfit" value="elegancki sweter i dżinsy" placeholder="np. satynowa sukienka, bluza oversize" />
+          </div>
+          <div class="field full">
+            <label for="fAccessories">Akcesoria / detale</label>
+            <input class="input" id="fAccessories" placeholder="np. delikatny złoty łańcuszek, okulary, słuchawki" />
+          </div>
+
+          <div class="form-section-title">3. Osobowość & Relacja</div>
+          <div class="field">
+            <label for="fArchetype">Archetyp relacji</label>
+            <input class="input" id="fArchetype" value="czuła i błyskotliwa" placeholder="np. romantyczna, opiekuńcza, pewna siebie" />
+          </div>
+          <div class="field">
+            <label for="fVoiceTone">Ton głosu / charakter</label>
+            <input class="input" id="fVoiceTone" value="ciepły, bliski, lekko zaczepny" />
+          </div>
+          <div class="field full">
+            <label for="fInterests">Zainteresowania (po przecinku)</label>
+            <input class="input" id="fInterests" value="muzyka, nocne spacery, filmy, podróże" />
+          </div>
+
+          <div class="field full" style="gap:9px; margin-top:4px;">
+            <div class="slider-row"><span>Czułość</span><input type="range" id="tWarmth" min="0" max="100" value="85" /><span id="vWarmth">85</span></div>
+            <div class="slider-row"><span>Humor</span><input type="range" id="tHumor" min="0" max="100" value="75" /><span id="vHumor">75</span></div>
+            <div class="slider-row"><span>Tajemniczość</span><input type="range" id="tMystery" min="0" max="100" value="55" /><span id="vMystery">55</span></div>
+            <div class="slider-row"><span>Energia</span><input type="range" id="tEnergy" min="0" max="100" value="74" /><span id="vEnergy">74</span></div>
+            <div class="slider-row"><span>Inicjatywa</span><input type="range" id="tInitiative" min="0" max="100" value="80" /><span id="vInitiative">80</span></div>
+          </div>
+
+          <div class="field full">
+            <label for="fBackstory">Historia / Lore postaci</label>
+            <textarea id="fBackstory" placeholder="Skąd pochodzi, co lubi robić wieczorami, jaka jest jej relacja z Tobą..."></textarea>
+          </div>
+          <div class="field full">
+            <label for="fGreeting">Pierwsza wiadomość (powitanie)</label>
+            <textarea id="fGreeting" placeholder="*uśmiecha się do Ciebie ciepło* Hej! Właśnie na Ciebie czekałam..."></textarea>
+          </div>
+          <div class="field full">
+            <label for="fSpeakingStyle">Styl pisania</label>
+            <input class="input" id="fSpeakingStyle" value="naturalny polski, używa subtelnych gestów w *gwiazdkach* i zadaje osobiste pytania" />
+          </div>
+          <div class="field full">
+            <label for="fBoundaries">Granice & zasady</label>
+            <input class="input" id="fBoundaries" value="Pełnoletnie, pełne szacunku i dobrowolne relacje." />
+          </div>
+
+          <div class="form-section-title">4. Mózg AI z Roju</div>
+          <div class="field full">
+            <label for="fBackend">Przypisany silnik AI</label>
+            <select id="fBackend"></select>
+          </div>
+          <div class="field full">
+            <label for="fSystemPrompt">Prompt systemowy (zostaw puste, aby wygenerować automatycznie)</label>
+            <textarea id="fSystemPrompt" style="min-height:96px;" placeholder="Opcjonalny własny prompt systemowy dla LLM..."></textarea>
+          </div>
+
+          <div class="field full" style="margin-top:8px;">
+            <div class="btn-row">
+              <button class="btn btn-primary" type="submit" style="flex:1;">Zapisz Modelkę AI</button>
+              <button class="btn" type="button" id="btnCancelCreator">Anuluj</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CHAT -->
+    <section class="view" id="view-chat">
+      <div class="chat-layout">
+        <aside class="chat-sidebar" id="chatContacts"></aside>
+        <section class="chat-main">
+          <div class="chat-header">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="mini-avatar" id="chatHeaderAvatar"></div>
+              <div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <strong id="chatCharName">Wybierz postać</strong>
+                  <span class="tag" id="chatMoodBadge">-</span>
+                </div>
+                <div style="font-size:0.78rem; color:var(--text-muted);" id="chatRelInfo">Relacja: -</div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-soft" id="btnOpenMemory">Pamięć (<span id="memCountBadge">0</span>)</button>
+              <button class="btn btn-sm btn-soft" id="btnOpenGallery">Sceny / Foto</button>
+              <button class="btn btn-sm" id="btnEditFromChat">Edytuj</button>
+              <button class="btn btn-sm btn-danger" id="btnResetChat">Reset czatu</button>
+            </div>
+          </div>
+
+          <div class="chat-messages" id="chatMessages"></div>
+
+          <div class="chat-suggestions" id="chatSuggestions">
+            <button class="chip" type="button">Hej, co teraz robisz?</button>
+            <button class="chip" type="button">Opowiedz mi o sobie</button>
+            <button class="chip" type="button">*uśmiecha się i siada obok Ciebie*</button>
+            <button class="chip" type="button">Mam na imię Michał i lubię nocną jazdę</button>
+            <button class="chip" type="button">Pokaż jak wyglądasz w nowej scenie</button>
+          </div>
+
+          <form class="chat-composer" id="chatForm">
+            <textarea id="chatInput" placeholder="Napisz wiadomość lub akcję w *gwiazdkach*..." rows="1"></textarea>
+            <button class="btn btn-primary" type="submit" id="btnSendChat">Wyślij</button>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <!-- VIEW 4: SWARM & SETTINGS -->
+    <section class="view" id="view-swarm">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Rój Modeli AI & Konfiguracja Poco X6 Pro</h2>
+          <p class="section-desc">Łącz wbudowany tryb offline, lokalny Ollama / llama.cpp na telefonie albo chmurowe API OpenRouter / Groq / OpenAI.</p>
+        </div>
+      </div>
+
+      <div class="swarm-grid">
+        <section class="panel">
+          <h3 style="margin-top:0;">Pokój Roju (Rozmowa z wieloma modelkami)</h3>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0;">Wybierz 2–3 postacie i rzuć temat lub scenariusz — każda odpowie po swojemu.</p>
+          <div id="swarmPicker" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;"></div>
+          <textarea id="swarmTopic" placeholder="np. Planujemy wspólny wieczór — co każda z Was proponuje?"></textarea>
+          <div class="btn-row" style="margin-top:10px;">
+            <button class="btn btn-primary" type="button" id="btnRunSwarm">Wyślij do Roju</button>
+          </div>
+          <div id="swarmResults" style="display:flex; flex-direction:column; gap:10px; margin-top:14px;"></div>
+        </section>
+
+        <section class="panel">
+          <h3 style="margin-top:0;">Ustawienia Ogólne</h3>
+          <div class="form-grid" style="grid-template-columns:1fr;">
+            <div class="field">
+              <label for="sUserName">Twoje imię / pseudonim</label>
+              <input class="input" id="sUserName" placeholder="Twórca" />
+            </div>
+            <div class="field">
+              <label for="sDefaultBackend">Domyślny silnik AI</label>
+              <select id="sDefaultBackend"></select>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" type="button" id="btnSaveSettings">Zapisz ustawienia</button>
+            </div>
+          </div>
+
+          <h4 style="margin:18px 0 6px;">Poco X6 Pro (Android Termux) — Szybki start</h4>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin:0;">W Termuxie po uruchomieniu serwera otwórz Chrome na telefonie pod adresem <code>http://127.0.0.1:8787</code>. Jeśli chcesz prawdziwy lokalny LLM bez internetu (na 12 GB RAM świetnie działa Qwen 2.5 3B):</p>
+          <pre class="code-box">pkg update && pkg install -y python git cmake clang
+# Opcjonalnie dla lokalnych modeli GGUF (llama.cpp):
+# llama-server -m qwen2.5-3b-instruct-q4_k_m.gguf --port 8080</pre>
+        </section>
+      </div>
+
+      <section class="panel" style="margin-top:16px;">
+        <div class="section-head" style="margin-bottom:10px;">
+          <h3 style="margin:0;">Silniki AI w Roju</h3>
+          <button class="btn btn-sm btn-soft" type="button" id="btnAddBackend">+ Dodaj własne API</button>
+        </div>
+        <div class="swarm-grid" id="backendsList"></div>
+      </section>
+    </section>
+  </main>
+
+  <nav class="mobile-nav" aria-label="Nawigacja mobilna">
+    <button class="nav-btn active" data-view="discover">Modelki</button>
+    <button class="nav-btn" data-view="creator">Kreator</button>
+    <button class="nav-btn" data-view="chat">Czat</button>
+    <button class="nav-btn" data-view="swarm">Rój AI</button>
+  </nav>
+</div>
+
+<!-- MODAL: MEMORY -->
+<div class="modal-backdrop" id="memoryModal">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="margin:0;">Pamięć Długoterminowa</h3>
+      <button class="btn btn-sm" type="button" data-close="memoryModal">Zamknij</button>
+    </div>
+    <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0;">Postać automatycznie zapamiętuje fakty z rozmów. Możesz też dodać własne wspomnienia.</p>
+    <form id="memoryForm" style="display:flex; gap:8px; margin-bottom:12px;">
+      <input class="input" id="memoryFactInput" placeholder="np. Lubię espresso i jeżdżę motocyklem" required />
+      <button class="btn btn-primary" type="submit">Dodaj</button>
+    </form>
+    <div id="memoryList" style="display:flex; flex-direction:column; gap:8px;"></div>
+  </div>
+</div>
+
+<!-- MODAL: GALLERY -->
+<div class="modal-backdrop" id="galleryModal">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="margin:0;">Galeria Scen & Karty</h3>
+      <button class="btn btn-sm" type="button" data-close="galleryModal">Zamknij</button>
+    </div>
+    <form id="galleryForm" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+      <input class="input" id="galleryTitleInput" placeholder="Tytuł sceny, np. Wieczór w kawiarni" />
+      <div style="display:flex; gap:8px;">
+        <input class="input" id="galleryPromptInput" placeholder="Opis kadru lub nastrój..." />
+        <button class="btn btn-primary" type="submit">Generuj kartę</button>
+      </div>
+    </form>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const state = {
+  characters: [],
+  backends: [],
+  settings: {},
+  activeCharId: null,
+  currentView: "discover",
+  editingAvatarData: "",
+};
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 3200);
+}
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, {
+    headers: { "Content-Type": "application/json" },
+    ...opts,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || `Błąd serwera (${res.status})`);
+  }
+  return data;
+}
+
+function renderPortraitSVG(char) {
+  const app = char.appearance || {};
+  if (app.avatar_data) {
+    return `<img src="${escapeHtml(app.avatar_data)}" alt="${escapeHtml(char.name || "Modelka")}" />`;
+  }
+  const hair = escapeHtml(app.hair_color || "#3d2314");
+  const eyes = escapeHtml(app.eye_color || "#4f7a5a");
+  const skin = escapeHtml(app.skin_tone || "#f1c7b0");
+  const hStyle = (app.hair_style || "").toLowerCase();
+  const style = (char.style || "realistyczny").toLowerCase();
+
+  let bg1 = "#24161b";
+  let bg2 = "#3b1d27";
+  let outfitColor = "#2a1f24";
+  if (style === "anime") { bg1 = "#1b1626"; bg2 = "#40213b"; outfitColor = "#34263b"; }
+  else if (style === "cyberpunk") { bg1 = "#101b24"; bg2 = "#38182e"; outfitColor = "#1f2b38"; }
+  else if (style === "glamour") { bg1 = "#251418"; bg2 = "#4d232b"; outfitColor = "#5e1c2b"; }
+  else if (style === "fantasy") { bg1 = "#16211c"; bg2 = "#38281c"; outfitColor = "#2e3d33"; }
+
+  const backHair = hStyle.includes("bob")
+    ? `<path d="M126 175 C124 95, 276 95, 274 175 L268 255 L132 255 Z" fill="${hair}"/>`
+    : hStyle.includes("kucyk")
+    ? `<ellipse cx="268" cy="185" rx="34" ry="85" fill="${hair}"/><circle cx="200" cy="155" r="78" fill="${hair}"/>`
+    : `<path d="M116 170 C116 80, 284 80, 284 170 L292 340 L108 340 Z" fill="${hair}"/>`;
+
+  const eyeRadiusY = style === "anime" ? 9 : 6.5;
+
+  return `<svg viewBox="0 0 400 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeHtml(char.name || "Portret")}">
+    <defs>
+      <linearGradient id="g-${escapeHtml(char.id || "prev")}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${bg1}"/>
+        <stop offset="100%" stop-color="${bg2}"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="440" fill="url(#g-${escapeHtml(char.id || "prev")})"/>
+    <circle cx="200" cy="165" r="130" fill="#e6c3a4" opacity="0.09"/>
+    ${backHair}
+    <path d="M98 440 C110 315, 290 315, 302 440 Z" fill="${outfitColor}"/>
+    <rect x="174" y="232" width="52" height="58" rx="22" fill="${skin}"/>
+    <ellipse cx="200" cy="176" rx="64" ry="76" fill="${skin}"/>
+    <path d="M134 162 C138 96, 262 96, 266 162 C242 128, 160 128, 134 162 Z" fill="${hair}"/>
+    <ellipse cx="174" cy="176" rx="10" ry="${eyeRadiusY}" fill="#ffffff"/>
+    <ellipse cx="226" cy="176" rx="10" ry="${eyeRadiusY}" fill="#ffffff"/>
+    <circle cx="174" cy="176" r="5.2" fill="${eyes}"/>
+    <circle cx="226" cy="176" r="5.2" fill="${eyes}"/>
+    <circle cx="176" cy="174" r="1.6" fill="#ffffff"/>
+    <circle cx="228" cy="174" r="1.6" fill="#ffffff"/>
+    <path d="M160 160 Q174 153 186 159" stroke="${hair}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    <path d="M214 159 Q226 153 240 160" stroke="${hair}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="158" cy="197" rx="12" ry="6" fill="#db5b71" opacity="0.22"/>
+    <ellipse cx="242" cy="197" rx="12" ry="6" fill="#db5b71" opacity="0.22"/>
+    <path d="M184 212 Q200 225 216 212" stroke="#b95467" stroke-width="3.8" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function formatRoleplay(text) {
+  const safe = escapeHtml(text);
+  return safe
+    .replace(/\*([^*]+)\*/g, '<span class="rp">*$1*</span>')
+    .replace(/\n/g, "<br/>");
+}
+
+function switchView(viewName) {
+  state.currentView = viewName;
+  document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+  document.getElementById(`view-${viewName}`).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.view === viewName);
+  });
+  if (viewName === "chat") renderChatView();
+  if (viewName === "swarm") renderSwarmView();
+}
+
+function renderDiscover() {
+  const grid = document.getElementById("modelsGrid");
+  if (!state.characters.length) {
+    grid.innerHTML = `<div class="panel">Brak modeli AI. Kliknij <strong>+ Stwórz Dziewczynę AI</strong>, aby stworzyć pierwszą postać.</div>`;
+    return;
+  }
+  grid.innerHTML = state.characters.map((c) => `
+    <article class="model-card">
+      <div class="model-cover">
+        ${renderPortraitSVG(c)}
+        <div class="model-cover-overlay">
+          <div>
+            <h3 class="model-name">${escapeHtml(c.name)}, ${c.age}</h3>
+            <span style="font-size:0.78rem; color:var(--champagne);">${escapeHtml(c.personality?.archetype || "")}</span>
+          </div>
+          <span class="tag">${escapeHtml(c.style)}</span>
+        </div>
+      </div>
+      <div class="model-body">
+        <p class="model-tagline">${escapeHtml(c.tagline || c.backstory || "Gotowa do rozmowy.")}</p>
+        <div class="meta-line">
+          <span>Nastrój: <strong>${escapeHtml(c.mood)}</strong></span>
+          <span>Relacja: <strong>${c.relationship_level}%</strong></span>
+        </div>
+        <div class="rel-bar"><span style="width:${c.relationship_level}%"></span></div>
+        <div class="model-actions">
+          <button class="btn btn-primary btn-sm" onclick="openChatWith('${escapeHtml(c.id)}')">Rozmawiaj</button>
+          <button class="btn btn-sm" onclick="openCreatorEdit('${escapeHtml(c.id)}')">Edytuj</button>
+          <button class="btn btn-sm" title="Klonuj" onclick="cloneModel('${escapeHtml(c.id)}')">Klonuj</button>
+          <button class="btn btn-sm" title="Eksport JSON" onclick="exportModel('${escapeHtml(c.id)}')">JSON</button>
+        </div>
+      </div>
+    </article>
+  `).join("");
+}
+
+function populateBackendSelect(selectEl, includeDefault = true) {
+  const opts = includeDefault ? [`<option value="default">Domyślny z Roju (${escapeHtml(state.settings.default_backend_id || "offline-pl")})</option>`] : [];
+  for (const b of state.backends) {
+    opts.push(`<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)} [${escapeHtml(b.model || b.kind)}]</option>`);
+  }
+  selectEl.innerHTML = opts.join("");
+}
+
+function updateCreatorPreview() {
+  const previewChar = {
+    id: "preview",
+    name: document.getElementById("fName").value.trim() || "Nowa Modelka",
+    style: document.getElementById("fStyle").value,
+    tagline: document.getElementById("fTagline").value.trim() || "Twoja własna wirtualna towarzyszka AI.",
+    appearance: {
+      hair_color: document.getElementById("fHairColor").value,
+      eye_color: document.getElementById("fEyeColor").value,
+      skin_tone: document.getElementById("fSkinTone").value,
+      hair_style: document.getElementById("fHairStyle").value,
+      avatar_data: state.editingAvatarData,
+    },
+  };
+  document.getElementById("creatorPreview").innerHTML = renderPortraitSVG(previewChar);
+  document.getElementById("previewNameLabel").textContent = `${previewChar.name}, ${document.getElementById("fAge").value || 23}`;
+  document.getElementById("previewStyleLabel").textContent = previewChar.style;
+  document.getElementById("previewBioLabel").textContent = previewChar.tagline;
+}
+
+function resetCreatorForm() {
+  document.getElementById("creatorForm").reset();
+  document.getElementById("editCharId").value = "";
+  document.getElementById("creatorTitle").textContent = "Stwórz Nową Dziewczynę AI";
+  document.getElementById("btnDeleteModel").style.display = "none";
+  document.getElementById("fAge").value = 23;
+  document.getElementById("fHairColor").value = "#3d2314";
+  document.getElementById("fEyeColor").value = "#4f7a5a";
+  document.getElementById("fSkinTone").value = "#f1c7b0";
+  state.editingAvatarData = "";
+  syncSliderReadouts();
+  updateCreatorPreview();
+}
+
+function syncSliderReadouts() {
+  [["tWarmth","vWarmth"],["tHumor","vHumor"],["tMystery","vMystery"],["tEnergy","vEnergy"],["tInitiative","vInitiative"]].forEach(([s, v]) => {
+    document.getElementById(v).textContent = document.getElementById(s).value;
+  });
+}
+
+function openCreatorNew() {
+  resetCreatorForm();
+  switchView("creator");
+}
+
+function openCreatorEdit(charId) {
+  const c = state.characters.find((x) => x.id === charId);
+  if (!c) return;
+  document.getElementById("editCharId").value = c.id;
+  document.getElementById("creatorTitle").textContent = `Edycja modelu: ${c.name}`;
+  document.getElementById("btnDeleteModel").style.display = "inline-flex";
+
+  document.getElementById("fName").value = c.name;
+  document.getElementById("fAge").value = c.age;
+  document.getElementById("fStyle").value = c.style;
+  document.getElementById("fLanguage").value = c.personality?.language || "pl";
+  document.getElementById("fTagline").value = c.tagline || "";
+
+  const a = c.appearance || {};
+  document.getElementById("fHairColor").value = a.hair_color || "#3d2314";
+  document.getElementById("fEyeColor").value = a.eye_color || "#4f7a5a";
+  document.getElementById("fSkinTone").value = a.skin_tone || "#f1c7b0";
+  document.getElementById("fHairStyle").value = a.hair_style || "falowane do ramion";
+  document.getElementById("fBodyType").value = a.body_type || "klasyczna";
+  document.getElementById("fOutfit").value = a.outfit || "";
+  document.getElementById("fAccessories").value = a.accessories || "";
+  state.editingAvatarData = a.avatar_data || "";
+
+  const p = c.personality || {};
+  const tr = p.traits || {};
+  document.getElementById("fArchetype").value = p.archetype || "";
+  document.getElementById("fVoiceTone").value = p.voice_tone || "";
+  document.getElementById("fInterests").value = (p.interests || []).join(", ");
+  document.getElementById("tWarmth").value = tr.warmth ?? 80;
+  document.getElementById("tHumor").value = tr.humor ?? 70;
+  document.getElementById("tMystery").value = tr.mystery ?? 50;
+  document.getElementById("tEnergy").value = tr.energy ?? 75;
+  document.getElementById("tInitiative").value = tr.initiative ?? 75;
+
+  document.getElementById("fBackstory").value = c.backstory || "";
+  document.getElementById("fGreeting").value = c.greeting || "";
+  document.getElementById("fSpeakingStyle").value = p.speaking_style || "";
+  document.getElementById("fBoundaries").value = c.boundaries || "";
+  document.getElementById("fBackend").value = c.backend_id || "default";
+  document.getElementById("fSystemPrompt").value = c.system_prompt || "";
+
+  syncSliderReadouts();
+  updateCreatorPreview();
+  switchView("creator");
+}
+
+function applyTemplate(kind) {
+  resetCreatorForm();
+  if (kind === "romantic") {
+    document.getElementById("fName").value = "Nadia";
+    document.getElementById("fAge").value = 24;
+    document.getElementById("fStyle").value = "glamour";
+    document.getElementById("fTagline").value = "Czuła romantyczka, która zamienia zwykłe wieczory w wyjątkowe chwile.";
+    document.getElementById("fHairColor").value = "#7b3b2c";
+    document.getElementById("fEyeColor").value = "#6f8a52";
+    document.getElementById("fOutfit").value = "jedwabna bluzka w kolorze szampana";
+    document.getElementById("fArchetype").value = "romantyczna i uważna";
+    document.getElementById("tWarmth").value = 94;
+    document.getElementById("tMystery").value = 62;
+    document.getElementById("fInterests").value = "poezja, muzyka akustyczna, zachody słońca, podróże";
+    document.getElementById("fGreeting").value = "*patrzy na Ciebie z miękkim uśmiechem* Dobrze, że jesteś. Czekałam właśnie na spokojną chwilę tylko dla nas.";
+  } else if (kind === "cyber") {
+    document.getElementById("fName").value = "Kira";
+    document.getElementById("fAge").value = 22;
+    document.getElementById("fStyle").value = "cyberpunk";
+    document.getElementById("fTagline").value = "Hakerka z nocnego miasta, błyskotliwa i zawsze gotowa na wspólną akcję.";
+    document.getElementById("fHairColor").value = "#d94e7a";
+    document.getElementById("fEyeColor").value = "#47b8e0";
+    document.getElementById("fHairStyle").value = "krótki bob z grzywką";
+    document.getElementById("fOutfit").value = "kurtka techwear z kołnierzem";
+    document.getElementById("fArchetype").value = "błyskotliwa i zadziorna";
+    document.getElementById("tEnergy").value = 92;
+    document.getElementById("tHumor").value = 88;
+    document.getElementById("fInterests").value = "AI, gry RPG, synthwave, nocne przejażdżki";
+    document.getElementById("fGreeting").value = "*zatrzymuje kod na ekranie i obraca się na krześle* No nareszcie! Włamujemy się dziś w jakąś dobrą rozmowę?";
+  } else if (kind === "caring") {
+    document.getElementById("fName").value = "Zosia";
+    document.getElementById("fAge").value = 25;
+    document.getElementById("fStyle").value = "realistyczny";
+    document.getElementById("fTagline").value = "Ciepła psycholożka i przyjaciółka, przy której zawsze możesz odetchnąć.";
+    document.getElementById("fHairColor").value = "#c89d66";
+    document.getElementById("fEyeColor").value = "#517fa4";
+    document.getElementById("fOutfit").value = "miękki kremowy kardigan";
+    document.getElementById("fArchetype").value = "opiekuńcza i wspierająca";
+    document.getElementById("tWarmth").value = 96;
+    document.getElementById("tInitiative").value = 78;
+    document.getElementById("fInterests").value = "psychologia, herbata matcha, góry, gotowanie";
+    document.getElementById("fGreeting").value = "*nalewa ciepłą herbatę i uśmiecha się łagodnie* Usiądź wygodnie. Jak minął Ci dzień, kochany?";
+  }
+  syncSliderReadouts();
+  updateCreatorPreview();
+}
+
+async function openChatWith(charId) {
+  state.activeCharId = charId;
+  switchView("chat");
+}
+
+async function renderChatView() {
+  if (!state.characters.length) return;
+  if (!state.activeCharId || !state.characters.some((c) => c.id === state.activeCharId)) {
+    state.activeCharId = state.characters[0].id;
+  }
+
+  const contactsEl = document.getElementById("chatContacts");
+  contactsEl.innerHTML = state.characters.map((c) => `
+    <button class="chat-contact ${c.id === state.activeCharId ? "active" : ""}" onclick="openChatWith('${escapeHtml(c.id)}')">
+      <div class="mini-avatar">${renderPortraitSVG(c)}</div>
+      <div style="min-width:0;">
+        <div style="font-weight:700; font-size:0.9rem;">${escapeHtml(c.name)}</div>
+        <div style="font-size:0.75rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(c.mood)} · ${c.relationship_level}%</div>
+      </div>
+    </button>
+  `).join("");
+
+  const char = state.characters.find((c) => c.id === state.activeCharId);
+  document.getElementById("chatHeaderAvatar").innerHTML = renderPortraitSVG(char);
+  document.getElementById("chatCharName").textContent = `${char.name}, ${char.age}`;
+  document.getElementById("chatMoodBadge").textContent = char.mood;
+  document.getElementById("chatRelInfo").textContent = `Relacja: ${char.relationship_level}% · Sympatia: ${char.affection}% · Styl: ${char.style}`;
+  document.getElementById("memCountBadge").textContent = char.memory_count ?? 0;
+
+  const data = await api(`/api/characters/${encodeURIComponent(char.id)}/messages`);
+  const box = document.getElementById("chatMessages");
+  box.innerHTML = data.messages.map((m) => `
+    <div class="msg ${m.role === "user" ? "user" : "assistant"}">
+      <div>${formatRoleplay(m.content)}</div>
+      <div class="msg-meta">
+        <span>${m.role === "user" ? "Ty" : escapeHtml(char.name)}</span>
+        ${m.engine_used && m.role === "assistant" ? `<span>· ${escapeHtml(m.engine_used)}</span>` : ""}
+      </div>
+    </div>
+  `).join("");
+  box.scrollTop = box.scrollHeight;
+}
+
+async function cloneModel(charId) {
+  await api(`/api/characters/${encodeURIComponent(charId)}/clone`, { method: "POST", body: "{}" });
+  await refreshAll();
+  showToast("Sklonowano model postaci.");
+}
+
+async function exportModel(charId) {
+  const card = await api(`/api/characters/${encodeURIComponent(charId)}/export`);
+  const blob = new Blob([JSON.stringify(card, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${(card.character?.name || "model").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast("Wyeksportowano kartę JSON.");
+}
+
+function renderSwarmView() {
+  document.getElementById("sUserName").value = state.settings.user_name || "Twórca";
+  populateBackendSelect(document.getElementById("sDefaultBackend"), false);
+  document.getElementById("sDefaultBackend").value = state.settings.default_backend_id || "offline-pl";
+
+  const picker = document.getElementById("swarmPicker");
+  picker.innerHTML = state.characters.map((c, idx) => `
+    <label class="chip" style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+      <input type="checkbox" class="swarm-char-cb" value="${escapeHtml(c.id)}" ${idx < 2 ? "checked" : ""} />
+      ${escapeHtml(c.name)}
+    </label>
+  `).join("");
+
+  const list = document.getElementById("backendsList");
+  list.innerHTML = state.backends.map((b) => `
+    <div class="backend-item" data-backend-id="${escapeHtml(b.id)}">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <strong>${escapeHtml(b.name)}</strong>
+        <span class="tag">${escapeHtml(b.kind)}</span>
+      </div>
+      <div style="font-size:0.79rem; color:var(--text-muted);">${escapeHtml(b.notes || "")}</div>
+      ${b.kind !== "offline" ? `
+        <input class="input b-url" value="${escapeHtml(b.base_url)}" placeholder="URL serwera" />
+        <input class="input b-model" value="${escapeHtml(b.model)}" placeholder="Nazwa modelu (np. qwen2.5:3b, gpt-4o-mini)" />
+        <input class="input b-key" type="password" value="${escapeHtml(b.api_key_masked)}" placeholder="${b.api_key_configured ? "Klucz zapisany" : "Opcjonalny klucz API"}" />
+      ` : ""}
+      <div class="btn-row">
+        <label style="font-size:0.82rem; display:flex; align-items:center; gap:6px; margin-right:auto;">
+          <input type="checkbox" class="b-enabled" ${b.is_enabled ? "checked" : ""} /> Aktywny
+        </label>
+        <button class="btn btn-sm" type="button" onclick="testBackend('${escapeHtml(b.id)}')">Testuj</button>
+        <button class="btn btn-sm btn-primary" type="button" onclick="saveBackendCard('${escapeHtml(b.id)}')">Zapisz</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function saveBackendCard(backendId) {
+  const card = document.querySelector(`.backend-item[data-backend-id="${CSS.escape(backendId)}"]`);
+  const b = state.backends.find((x) => x.id === backendId);
+  const payload = {
+    name: b.name,
+    kind: b.kind,
+    is_enabled: card.querySelector(".b-enabled").checked,
+    base_url: card.querySelector(".b-url")?.value ?? b.base_url,
+    model: card.querySelector(".b-model")?.value ?? b.model,
+    api_key: card.querySelector(".b-key")?.value ?? "",
+  };
+  await api(`/api/backends/${encodeURIComponent(backendId)}`, { method: "PUT", body: JSON.stringify(payload) });
+  await refreshAll();
+  renderSwarmView();
+  showToast(`Zapisano silnik: ${b.name}`);
+}
+
+async function testBackend(backendId) {
+  showToast("Testowanie połączenia...");
+  const res = await api(`/api/backends/${encodeURIComponent(backendId)}/test`, { method: "POST", body: "{}" });
+  showToast(res.message);
+}
+
+async function loadMemoriesModal() {
+  if (!state.activeCharId) return;
+  const data = await api(`/api/characters/${encodeURIComponent(state.activeCharId)}/memories`);
+  const list = document.getElementById("memoryList");
+  if (!data.memories.length) {
+    list.innerHTML = `<div style="color:var(--text-muted); font-size:0.86rem;">Brak zapisanych faktów. Powiedz postaci np. „Mam na imię…” albo dodaj wspomnienie wyżej.</div>`;
+  } else {
+    list.innerHTML = data.memories.map((m) => `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:var(--surface-2); padding:9px 12px; border-radius:10px; border:1px solid var(--border);">
+        <div>
+          <div style="font-size:0.88rem;">${escapeHtml(m.fact)}</div>
+          <div style="font-size:0.74rem; color:var(--champagne);">${escapeHtml(m.category)} · waga ${m.importance}/5</div>
+        </div>
+        <button class="btn btn-sm btn-danger" type="button" onclick="deleteMemory('${escapeHtml(m.id)}')">Usuń</button>
+      </div>
+    `).join("");
+  }
+  document.getElementById("memoryModal").classList.add("open");
+}
+
+async function deleteMemory(memId) {
+  await api(`/api/memories/${encodeURIComponent(memId)}`, { method: "DELETE" });
+  await refreshAll();
+  await loadMemoriesModal();
+}
+
+async function loadGalleryModal() {
+  if (!state.activeCharId) return;
+  const data = await api(`/api/characters/${encodeURIComponent(state.activeCharId)}/gallery`);
+  const grid = document.getElementById("galleryGrid");
+  if (!data.gallery.length) {
+    grid.innerHTML = `<div style="color:var(--text-muted); font-size:0.86rem; grid-column:1/-1;">Brak zapisanych scen. Wygeneruj pierwszą kartę powyżej!</div>`;
+  } else {
+    grid.innerHTML = data.gallery.map((g) => `
+      <div class="gallery-card">
+        <img src="${escapeHtml(g.image_data)}" alt="${escapeHtml(g.title)}" />
+        <div style="padding:10px; display:flex; flex-direction:column; gap:6px;">
+          <strong style="font-size:0.86rem;">${escapeHtml(g.title)}</strong>
+          <span style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(g.prompt)}</span>
+          <button class="btn btn-sm btn-danger" type="button" onclick="deleteGalleryItem('${escapeHtml(g.id)}')">Usuń</button>
+        </div>
+      </div>
+    `).join("");
+  }
+  document.getElementById("galleryModal").classList.add("open");
+}
+
+async function deleteGalleryItem(itemId) {
+  await api(`/api/gallery/${encodeURIComponent(itemId)}`, { method: "DELETE" });
+  await loadGalleryModal();
+}
+
+async function resizeImageFileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 512;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.86));
+      };
+      img.onerror = () => reject(new Error("Nie udało się odczytać obrazu."));
+      img.src = reader.result;
+    };
+    reader.onerror = () => reject(new Error("Błąd odczytu pliku."));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function refreshAll() {
+  const [health, charsData, backData, setData] = await Promise.all([
+    api("/api/health"),
+    api("/api/characters"),
+    api("/api/backends"),
+    api("/api/settings"),
+  ]);
+  state.characters = charsData.characters;
+  state.backends = backData.backends;
+  state.settings = setData.settings;
+  document.getElementById("statusBadge").textContent =
+    `${health.character_count} modeli · ${health.termux ? "Poco X6 Pro / Termux" : "Tryb lokalny"} · silnik: ${health.default_backend_id}`;
+  populateBackendSelect(document.getElementById("fBackend"), true);
+  renderDiscover();
+  if (state.currentView === "chat") await renderChatView();
+}
+
+document.querySelectorAll(".nav-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    if (btn.dataset.view === "creator" && !document.getElementById("editCharId").value) {
+      resetCreatorForm();
+    }
+    switchView(btn.dataset.view);
+  });
+});
+
+document.getElementById("btnNewModel").addEventListener("click", openCreatorNew);
+document.getElementById("btnCancelCreator").addEventListener("click", () => switchView("discover"));
+document.querySelectorAll("[data-template]").forEach((btn) => {
+  btn.addEventListener("click", () => applyTemplate(btn.dataset.template));
+});
+
+["fName","fAge","fStyle","fTagline","fHairColor","fEyeColor","fSkinTone","fHairStyle"].forEach((id) => {
+  document.getElementById(id).addEventListener("input", updateCreatorPreview);
+  document.getElementById(id).addEventListener("change", updateCreatorPreview);
+});
+["tWarmth","tHumor","tMystery","tEnergy","tInitiative"].forEach((id) => {
+  document.getElementById(id).addEventListener("input", syncSliderReadouts);
+});
+
+document.getElementById("avatarUploadInput").addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    state.editingAvatarData = await resizeImageFileToDataUrl(file);
+    updateCreatorPreview();
+    showToast("Załadowano własne zdjęcie.");
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+
+document.getElementById("btnClearAvatar").addEventListener("click", () => {
+  state.editingAvatarData = "";
+  document.getElementById("avatarUploadInput").value = "";
+  updateCreatorPreview();
+});
+
+document.getElementById("creatorForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const editId = document.getElementById("editCharId").value;
+  const payload = {
+    name: document.getElementById("fName").value.trim(),
+    age: Number(document.getElementById("fAge").value),
+    style: document.getElementById("fStyle").value,
+    tagline: document.getElementById("fTagline").value.trim(),
+    appearance: {
+      hair_color: document.getElementById("fHairColor").value,
+      eye_color: document.getElementById("fEyeColor").value,
+      skin_tone: document.getElementById("fSkinTone").value,
+      hair_style: document.getElementById("fHairStyle").value,
+      body_type: document.getElementById("fBodyType").value.trim(),
+      outfit: document.getElementById("fOutfit").value.trim(),
+      accessories: document.getElementById("fAccessories").value.trim(),
+      avatar_data: state.editingAvatarData,
+    },
+    personality: {
+      archetype: document.getElementById("fArchetype").value.trim(),
+      voice_tone: document.getElementById("fVoiceTone").value.trim(),
+      speaking_style: document.getElementById("fSpeakingStyle").value.trim(),
+      language: document.getElementById("fLanguage").value,
+      interests: document.getElementById("fInterests").value.split(",").map((s) => s.trim()).filter(Boolean),
+      traits: {
+        warmth: Number(document.getElementById("tWarmth").value),
+        humor: Number(document.getElementById("tHumor").value),
+        mystery: Number(document.getElementById("tMystery").value),
+        energy: Number(document.getElementById("tEnergy").value),
+        initiative: Number(document.getElementById("tInitiative").value),
+      },
+    },
+    backstory: document.getElementById("fBackstory").value.trim(),
+    greeting: document.getElementById("fGreeting").value.trim(),
+    boundaries: document.getElementById("fBoundaries").value.trim(),
+    backend_id: document.getElementById("fBackend").value,
+    system_prompt: document.getElementById("fSystemPrompt").value.trim(),
+  };
+
+  try {
+    const res = editId
+      ? await api(`/api/characters/${encodeURIComponent(editId)}`, { method: "PUT", body: JSON.stringify(payload) })
+      : await api("/api/characters", { method: "POST", body: JSON.stringify(payload) });
+    await refreshAll();
+    state.activeCharId = res.character.id;
+    showToast(editId ? "Zaktualizowano model postaci!" : "Stworzono nową dziewczynę AI!");
+    switchView("chat");
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+
+document.getElementById("btnDeleteModel").addEventListener("click", async () => {
+  const editId = document.getElementById("editCharId").value;
+  if (!editId || !confirm("Na pewno usunąć ten model i jego rozmowy?")) return;
+  await api(`/api/characters/${encodeURIComponent(editId)}`, { method: "DELETE" });
+  resetCreatorForm();
+  await refreshAll();
+  switchView("discover");
+  showToast("Usunięto model.");
+});
+
+document.getElementById("importCardInput").addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const card = JSON.parse(text);
+    const res = await api("/api/characters/import", { method: "POST", body: JSON.stringify(card) });
+    await refreshAll();
+    state.activeCharId = res.character.id;
+    showToast(`Zaimportowano: ${res.character.name}`);
+  } catch (err) {
+    showToast(`Błąd importu: ${err.message}`);
+  } finally {
+    e.target.value = "";
+  }
+});
+
+document.getElementById("chatForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const input = document.getElementById("chatInput");
+  const text = input.value.trim();
+  if (!text || !state.activeCharId) return;
+  input.value = "";
+  const btn = document.getElementById("btnSendChat");
+  btn.disabled = true;
+  try {
+    const res = await api(`/api/characters/${encodeURIComponent(state.activeCharId)}/chat`, {
+      method: "POST",
+      body: JSON.stringify({ message: text }),
+    });
+    if (res.new_memories?.length) {
+      showToast(`Zapamiętano nowy fakt (${res.new_memories.length})`);
+    } else if (res.fallback_reason) {
+      showToast(`Tryb zapasowy offline: ${res.fallback_reason}`);
+    }
+    await refreshAll();
+  } catch (err) {
+    showToast(err.message);
+  } finally {
+    btn.disabled = false;
+    input.focus();
+  }
+});
+
+document.getElementById("chatInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    document.getElementById("chatForm").requestSubmit();
+  }
+});
+
+document.getElementById("chatSuggestions").addEventListener("click", (e) => {
+  if (e.target.classList.contains("chip")) {
+    document.getElementById("chatInput").value = e.target.textContent;
+    document.getElementById("chatForm").requestSubmit();
+  }
+});
+
+document.getElementById("btnEditFromChat").addEventListener("click", () => {
+  if (state.activeCharId) openCreatorEdit(state.activeCharId);
+});
+
+document.getElementById("btnResetChat").addEventListener("click", async () => {
+  if (!state.activeCharId || !confirm("Zacząć tę rozmowę od powitania?")) return;
+  await api(`/api/characters/${encodeURIComponent(state.activeCharId)}/messages`, { method: "DELETE" });
+  await renderChatView();
+  showToast("Rozmowa zresetowana.");
+});
+
+document.getElementById("btnOpenMemory").addEventListener("click", loadMemoriesModal);
+document.getElementById("btnOpenGallery").addEventListener("click", loadGalleryModal);
+document.querySelectorAll("[data-close]").forEach((btn) => {
+  btn.addEventListener("click", () => document.getElementById(btn.dataset.close).classList.remove("open"));
+});
+
+document.getElementById("memoryForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const input = document.getElementById("memoryFactInput");
+  try {
+    await api(`/api/characters/${encodeURIComponent(state.activeCharId)}/memories`, {
+      method: "POST",
+      body: JSON.stringify({ fact: input.value.trim(), category: "własne", importance: 4 }),
+    });
+    input.value = "";
+    await refreshAll();
+    await loadMemoriesModal();
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+
+document.getElementById("galleryForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const titleEl = document.getElementById("galleryTitleInput");
+  const promptEl = document.getElementById("galleryPromptInput");
+  try {
+    await api(`/api/characters/${encodeURIComponent(state.activeCharId)}/gallery`, {
+      method: "POST",
+      body: JSON.stringify({ title: titleEl.value.trim() || "Scena wieczorna", prompt: promptEl.value.trim() }),
+    });
+    titleEl.value = "";
+    promptEl.value = "";
+    await loadGalleryModal();
+    showToast("Dodano scenę do galerii.");
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+
+document.getElementById("btnSaveSettings").addEventListener("click", async () => {
+  await api("/api/settings", {
+    method: "PUT",
+    body: JSON.stringify({
+      user_name: document.getElementById("sUserName").value.trim() || "Twórca",
+      default_backend_id: document.getElementById("sDefaultBackend").value,
+    }),
+  });
+  await refreshAll();
+  showToast("Zapisano ustawienia.");
+});
+
+document.getElementById("btnAddBackend").addEventListener("click", async () => {
+  const name = prompt("Nazwa własnego API (np. Groq Llama 3.3 / OpenRouter):");
+  if (!name) return;
+  await api("/api/backends", {
+    method: "POST",
+    body: JSON.stringify({
+      name,
+      kind: "openai",
+      base_url: "https://api.groq.com/openai/v1",
+      model: "llama-3.3-70b-versatile",
+      is_enabled: true,
+      notes: "Własne zewnętrzne API OpenAI-compatible",
+    }),
+  });
+  await refreshAll();
+  renderSwarmView();
+  showToast("Dodano nowy silnik do Roju.");
+});
+
+document.getElementById("btnRunSwarm").addEventListener("click", async () => {
+  const cids = [...document.querySelectorAll(".swarm-char-cb:checked")].map((el) => el.value);
+  const topic = document.getElementById("swarmTopic").value.trim();
+  if (!topic) return showToast("Wpisz temat dla Roju.");
+  const out = document.getElementById("swarmResults");
+  out.innerHTML = `<div style="color:var(--text-muted);">Rój generuje odpowiedzi...</div>`;
+  try {
+    const res = await api("/api/swarm/discuss", {
+      method: "POST",
+      body: JSON.stringify({ character_ids: cids, topic }),
+    });
+    out.innerHTML = res.responses.map((r) => `
+      <div class="backend-item">
+        <div style="display:flex; justify-content:space-between;">
+          <strong>${escapeHtml(r.character_name)}</strong>
+          <span class="tag">${escapeHtml(r.mood)} · ${escapeHtml(r.engine_used)}</span>
+        </div>
+        <div>${formatRoleplay(r.reply)}</div>
+      </div>
+    `).join("");
+    await refreshAll();
+  } catch (err) {
+    out.innerHTML = "";
+    showToast(err.message);
+  }
+});
+
+refreshAll().then(() => updateCreatorPreview()).catch((err) => showToast(err.message));
+</script>
+</body>
+</html>
